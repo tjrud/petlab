@@ -423,6 +423,31 @@ DB도 같은 리전에 두세요. 설계 요청 하나에 DB 왕복이 여러 �
 - 요청당 최대 300초, 2 GB / 1 vCPU입니다. 요청·응답 본문은 각각 4.5 MB까지입니다(현재 STL·3MF는 수백 KB 수준).
 - 컨테이너 런타임은 베타입니다.
 
+### 컨테이너 이미지 정리
+
+배포(프리뷰 포함)마다 백엔드 이미지가 Vercel 컨테이너 저장소 `backend`에 하나씩 쌓입니다.
+저장소는 이미지 50개에서 푸시를 거부하고(`denied: repository has reached the maximum allowed number of images`), 그러면 빌드가 성공해도 배포가 실패합니다.
+배포를 지워도 이미지는 남고, Vercel에는 자동 보존 정책이 없습니다.
+
+- **자동 정리**: `.github/workflows/prune-vcr-images.yml`이 매일 03:17(KST)에 `.github/scripts/prune_vcr_images.py`를 실행합니다.
+  - 최근 10개, 지금 프로덕션 배포가 쓰는 이미지, 최근 프로덕션 배포 3개(롤백 대상)의 이미지를 남기고 나머지를 지웁니다.
+  - 지금 프로덕션 이미지를 찾지 못하면 아무것도 지우지 않고 실패합니다.
+  - 이미지를 지운 뒤 그 이미지를 쓰던 예전 배포(프리뷰 등)가 계속 동작하는지는 확인하지 못했습니다. 오래된 프리뷰 주소가 필요하면 남길 개수를 늘리세요.
+  - 저장소 시크릿 `VERCEL_TOKEN`(프로젝트가 속한 팀 범위 토큰)이 필요합니다.
+  - Actions 탭에서 수동 실행할 때 남길 개수와 dry run(목록만 출력)을 고를 수 있습니다.
+- **테스트(선택 규칙·API 재시도)**: `python3 -m unittest discover -s .github/scripts -p "test_*.py"` (워크플로가 지우기 전에 먼저 실행합니다)
+- **수동 정리**: 이미지 태그는 커밋 SHA 앞 12자리입니다. 삭제는 되돌릴 수 없습니다.
+
+```bash
+vercel vcr image ls backend --project petlab --json
+```
+
+```bash
+vercel vcr image delete backend <image-id> --project petlab --yes
+```
+
+- 이미 가득 차서 배포가 실패했다면 이미지를 정리한 뒤 실패한 배포를 다시 배포합니다(Redeploy).
+
 ### 로컬에서 컨테이너 실행
 
 ```bash
