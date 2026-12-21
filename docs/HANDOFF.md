@@ -2,7 +2,7 @@
 
 다음 세션이 이어서 할 수 있도록 지금 상태와 남은 일을 적어 둡니다. 일이 끝나면 해당 항목을 지우거나 고쳐 주세요.
 
-마지막 확인: 2026-12-11
+마지막 확인: 2026-12-21
 
 ## 지금 상태
 
@@ -18,8 +18,9 @@
 2. **이미지 정리**: 50개 중 당시 프로덕션 이미지(`bd94114c460a`)만 남기고 49개를 지웠습니다.
 3. **재배포**: 실패한 배포 `dpl_CNPbCKisqHFByMXj5ipMfwV6XsQq`를 다시 배포해 READY가 됐고, 별칭이 새 배포로 옮겨졌습니다.
 4. **재발 방지**: Vercel에 보존 정책이 없어 정리 워크플로를 만들었습니다.
-   - `.github/workflows/prune-vcr-images.yml`, `.github/scripts/prune_vcr_images.py`
-   - 실제 저장소 대상 dry run, 가짜 데이터로 프로덕션 이미지 보호·중단 동작, 페이지 넘김을 확인했습니다.
+   - `.github/workflows/prune-vcr-images.yml`, `.github/scripts/prune_vcr_images.py`, `.github/scripts/test_prune_vcr_images.py`
+   - 남기는 것: 최근 10개, 지금 프로덕션 이미지, 최근 프로덕션 배포 3개(롤백 대상)의 이미지.
+   - 실제 저장소 대상 dry run, 선택 규칙 단위 테스트, 재시도·오류 처리, 페이지 넘김을 확인했습니다.
    - GitHub Actions에서는 아직 한 번도 실행하지 못했습니다(아래 남은 일).
    - 운영 설명은 README의 "컨테이너 이미지 정리" 절에 있습니다.
 
@@ -30,6 +31,11 @@
 - [ ] 저장소 시크릿 `VERCEL_TOKEN` 추가 (Settings → Secrets and variables → Actions). 프로젝트가 속한 팀(`tjruds-projects`) 범위 토큰이어야 합니다. 다른 계정 토큰이면 403이 납니다.
 - [ ] 브랜치 `claude/eager-mccarthy-0779se`를 main에 머지. 예약 워크플로는 기본 브랜치에 있어야 실행됩니다.
 - [ ] 머지 후 Actions 탭에서 dry run으로 한 번 수동 실행해 토큰과 목록 출력을 확인.
+
+확인하지 못한 것:
+
+- 이미지를 지우면 그 이미지를 쓰던 예전 배포가 깨지는지. 문서에 설명이 없고, 지금까지 지운 이미지는 모두 이미 지워진 배포의 것이었습니다.
+- 롤백했을 때 프로젝트의 `targets.production`이 롤백된 배포를 가리키는지. 그래서 최근 프로덕션 배포 3개의 이미지를 함께 남깁니다.
 
 워크플로가 켜지기 전에는 이미지가 계속 쌓입니다. 배포가 50번 가까이 쌓이기 전에 README의 수동 정리 방법으로 지우세요.
 

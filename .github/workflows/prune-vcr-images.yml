@@ -1,7 +1,7 @@
 name: 컨테이너 이미지 정리
 
 # Vercel 컨테이너 저장소(backend)는 이미지 50개에서 푸시를 거부하고 자동 보존 정책이 없다.
-# 최근 이미지와 프로덕션 이미지만 남기고 나머지를 지운다.
+# 최근 이미지와 프로덕션·롤백 대상 이미지만 남기고 나머지를 지운다.
 # 저장소 시크릿 VERCEL_TOKEN(tjruds-projects 팀 범위 토큰)이 필요하다.
 
 on:
@@ -28,7 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - name: 선택 규칙 테스트
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
       - name: 오래된 이미지 삭제
         run: python3 .github/scripts/prune_vcr_images.py
         env:
