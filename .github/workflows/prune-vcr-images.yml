@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - name: 선택 규칙 테스트
+      - name: 테스트
         run: python3 -m unittest discover -s .github/scripts -p "test_*.py"
       - name: 오래된 이미지 삭제
         run: python3 .github/scripts/prune_vcr_images.py

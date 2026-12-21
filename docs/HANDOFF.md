@@ -20,7 +20,7 @@
 4. **재발 방지**: Vercel에 보존 정책이 없어 정리 워크플로를 만들었습니다.
    - `.github/workflows/prune-vcr-images.yml`, `.github/scripts/prune_vcr_images.py`, `.github/scripts/test_prune_vcr_images.py`
    - 남기는 것: 최근 10개, 지금 프로덕션 이미지, 최근 프로덕션 배포 3개(롤백 대상)의 이미지.
-   - 실제 저장소 대상 dry run, 선택 규칙 단위 테스트, 재시도·오류 처리, 페이지 넘김을 확인했습니다.
+   - 실제 저장소 대상 dry run과 단위 테스트(선택 규칙, 재시도·오류 처리, 페이지 넘김)로 확인했습니다.
    - GitHub Actions에서는 아직 한 번도 실행하지 못했습니다(아래 남은 일).
    - 운영 설명은 README의 "컨테이너 이미지 정리" 절에 있습니다.
 
