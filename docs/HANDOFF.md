@@ -6,11 +6,11 @@
 
 ## 지금 상태
 
-- **프로덕션**: https://petlab-sage.vercel.app 은 배포 `dpl_EJZibYCNeJ8rdYDvTSizo2aNPoiw`(main `874c1d2`, PR #41 2단계 부품 라이브러리)로 동작합니다.
-  - `/` 와 `/api/health` 모두 200, 런타임 오류 없음.
-  - 롤백 대상은 이전 배포 `dpl_5knAw5Ab2gPsok2tivAaTPQAehJN`(`bd94114`, PR #40)입니다.
-- **컨테이너 저장소 `backend`**: 이미지 2개(`874c1d28e589` 프로덕션, `bd94114c460a` 이전 배포).
-- **브랜치 `claude/eager-mccarthy-0779se`**: main보다 앞서 있고 PR은 아직 없습니다. 이미지 정리 워크플로와 이 문서가 들어 있습니다.
+- **프로덕션**: https://petlab-sage.vercel.app 은 main 최신 커밋의 배포로 동작합니다.
+  - main에 머지하면 문서만 바뀌어도 프로덕션 배포가 새로 만들어지고, 백엔드 이미지가 하나 늘어납니다.
+  - 지금 배포는 Vercel 프로젝트의 `targets.production`(`GET /v9/projects/{projectId}`)으로 확인합니다.
+- **컨테이너 저장소 `backend`**: 2026-12-21 기준 이미지 4개 이하입니다(한도 50개).
+- **이미지 정리 워크플로**: main에 있습니다(PR #42). 저장소 시크릿 `VERCEL_TOKEN`이 없어서 아직 동작하지 않습니다(아래 남은 일).
 
 ## 이번에 한 일 (2026-11-27 ~ 28)
 
@@ -21,7 +21,7 @@
    - `.github/workflows/prune-vcr-images.yml`, `.github/scripts/prune_vcr_images.py`, `.github/scripts/test_prune_vcr_images.py`
    - 남기는 것: 최근 10개, 지금 프로덕션 이미지, 최근 프로덕션 배포 3개(롤백 대상)의 이미지.
    - 실제 저장소 대상 dry run과 단위 테스트(선택 규칙, 재시도·오류 처리, 페이지 넘김)로 확인했습니다.
-   - GitHub Actions에서는 아직 한 번도 실행하지 못했습니다(아래 남은 일).
+   - PR #42로 main에 머지했습니다(2026-12-21). GitHub Actions에서는 아직 한 번도 실행하지 못했습니다(아래 남은 일).
    - 운영 설명은 README의 "컨테이너 이미지 정리" 절에 있습니다.
 
 ## 남은 일
@@ -29,8 +29,9 @@
 ### 이미지 정리 워크플로 켜기
 
 - [ ] 저장소 시크릿 `VERCEL_TOKEN` 추가 (Settings → Secrets and variables → Actions). 프로젝트가 속한 팀(`tjruds-projects`) 범위 토큰이어야 합니다. 다른 계정 토큰이면 403이 납니다.
-- [ ] 브랜치 `claude/eager-mccarthy-0779se`를 main에 머지. 예약 워크플로는 기본 브랜치에 있어야 실행됩니다.
-- [ ] 머지 후 Actions 탭에서 dry run으로 한 번 수동 실행해 토큰과 목록 출력을 확인.
+- [ ] 시크릿을 넣은 뒤 Actions 탭에서 dry run으로 한 번 수동 실행해 토큰과 목록 출력을 확인.
+
+시크릿을 넣기 전에는 예약 실행(매일 03:17 KST)이 실패하고 실패 알림이 옵니다.
 
 확인하지 못한 것:
 
